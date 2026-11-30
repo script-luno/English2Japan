@@ -46,11 +46,40 @@ fileInput.addEventListener('change', function(event) {
             const fileContent = e.target.result; // これがファイルの中身！ 
             // 画面にポップアップで知らせる
             console.log(`「${file.name}」の中身を読み込みました！`);
+            list(fileContent);
         };
         // 3. ファイルをテキストとして読み込みスタート
         reader.readAsText(file);
     };
 });
 
-function list(zip) { //リストの翻訳プログラム
+async function extractProjectJson(base64ZipData) {
+  const zip = new JSZip();
+
+  // Base64文字列としてZIPを読み込む
+  // ※「data:application/zip;base64,」などのプレフィックスが付いている場合は除去する
+  const cleanBase64 = base64ZipData.replace(/^data:.*?;base64,/, '');
+  const loadedZip = await zip.loadAsync(cleanBase64, { base64: true });
+
+  // project.json を検索（サブフォルダ内にある場合も考慮して正規表現で検索）
+  const matchedFiles = loadedZip.file(/(^|\/)project\.json$/);
+
+  if (matchedFiles.length === 0) {
+    throw new Error('ZIP内に project.json が見つかりませんでした。');
+  }
+
+  // 見つかった最初の project.json を文字列として取得し、JSONにパースして返す
+  const jsonText = await matchedFiles[0].async('string');
+  return JSON.parse(jsonText);
+}
+
+/*
+  NOTE: もしエラーになったり、中身が Promise {<pending>} になった場合は、
+  async と await の書き忘れの可能性大！
+*/
+
+
+async function list(zip) { //リストの翻訳プログラム
+  console.log("成功");
+  console.log(await extractProjectJson(zip));
 };
