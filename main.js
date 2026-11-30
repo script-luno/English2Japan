@@ -46,6 +46,7 @@ fileInput.addEventListener('change', function(event) {
             const fileContent = e.target.result; // これがファイルの中身！ 
             // 画面にポップアップで知らせる
             console.log(`「${file.name}」の中身を読み込みました！`);
+            console.log(fileContent);
             list(fileContent);
         };
         // 3. ファイルをテキストとして読み込みスタート
@@ -79,7 +80,8 @@ async function extractProjectJson(base64ZipData) {
 */
 
 
-async function list(zip) { //リストの翻訳プログラム
-  console.log("成功");
-  console.log(await extractProjectJson(zip));
-};
+async function list(zip) {
+  const data = await extractProjectJson(zip);
+  console.log("成功"); // 解凍が成功したあとに表示される
+  console.log(data);
+}
