@@ -33,3 +33,24 @@ copyBtn.addEventListener('click', function() {
         alert('コードをコピーしました！');
     });
 });
+
+const fileInput = document.getElementById('fileInput');
+// ファイルが選ばれたときの処理
+fileInput.addEventListener('change', function(event) {
+    const file = event.target.files[0]; // 選ばれたファイル
+    if (file) {
+        // 1. ファイルリーダーを用意する
+        const reader = new FileReader();
+        // 2. 読み込みが終わったあとの動きを決める
+        reader.onload = function(e) {
+            const fileContent = e.target.result; // これがファイルの中身！ 
+            // 画面にポップアップで知らせる
+            console.log(`「${file.name}」の中身を読み込みました！`);
+        };
+        // 3. ファイルをテキストとして読み込みスタート
+        reader.readAsText(file);
+    };
+});
+
+function list(zip) { //リストの翻訳プログラム
+};
