@@ -34,54 +34,56 @@ copyBtn.addEventListener('click', function() {
     });
 });
 
+// 関数の前に async をつける
+function honnyaku(array,webURL) {
+  const gasUrl = webURL;
+  try {
+    // await をつけて通信が終わるのを待つ
+    const response = await fetch(gasUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain"
+      },
+      body: JSON.stringify(array),
+      redirect: "follow"
+    });
+    const translatedWords = await response.json();
+    return translatedWords; // これが honnyaku 関数の返り値になる！
+  } catch (error) {
+    console.error("エラー:", error);
+    return `Error: ${error}`;
+  };
+};
+
+
 const fileInput = document.getElementById('fileInput');
-// ファイルが選ばれたときの処理
-fileInput.addEventListener('change', function(event) {
-    const file = event.target.files[0]; // 選ばれたファイル
-    if (file) {
-        // 1. ファイルリーダーを用意する
-        const reader = new FileReader();
-        // 2. 読み込みが終わったあとの動きを決める
-        reader.onload = function(e) {
-            const fileContent = e.target.result; // これがファイルの中身！ 
-            // 画面にポップアップで知らせる
-            console.log(`「${file.name}」の中身を読み込みました！`);
-            console.log(fileContent);
-            list(fileContent);
+fileInput.addEventListener('change', async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        const zip = new JSZip();
+        const zipContent = await zip.loadAsync(file);
+        let jsonPath = null;
+        for (let filename in zipContent.files) {
+            if (filename.endsWith('project.json')) {
+                jsonPath = filename;
+                break;
+            };
         };
-        // 3. ファイルをテキストとして読み込みスタート
-        reader.readAsText(file);
+        if (!jsonPath) {
+            alert("エラー: ZIPファイルの中に 'project.json' が見つかりませんでした。");
+            return;
+        };
+        const jsonText = await zipContent.files[jsonPath].async("text");
+        console.log(jsonText);
+        console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
+        list(jsonText,document.getElementById("webURL").value);
+    } catch (error) {
+        console.error("ZIPの読み込みに失敗しました:", error);
+        alert("ZIPファイルの解析中にエラーが発生しました。");
     };
 });
 
-async function extractProjectJson(base64ZipData) {
-  const zip = new JSZip();
-
-  // Base64文字列としてZIPを読み込む
-  // ※「data:application/zip;base64,」などのプレフィックスが付いている場合は除去する
-  const cleanBase64 = base64ZipData.replace(/^data:.*?;base64,/, '');
-  const loadedZip = await zip.loadAsync(cleanBase64, { base64: true });
-
-  // project.json を検索（サブフォルダ内にある場合も考慮して正規表現で検索）
-  const matchedFiles = loadedZip.file(/(^|\/)project\.json$/);
-
-  if (matchedFiles.length === 0) {
-    throw new Error('ZIP内に project.json が見つかりませんでした。');
-  }
-
-  // 見つかった最初の project.json を文字列として取得し、JSONにパースして返す
-  const jsonText = await matchedFiles[0].async('string');
-  return JSON.parse(jsonText);
-}
-
-/*
-  NOTE: もしエラーになったり、中身が Promise {<pending>} になった場合は、
-  async と await の書き忘れの可能性大！
-*/
-
-
-async function list(zip) {
-  const data = await extractProjectJson(zip);
-  console.log("成功"); // 解凍が成功したあとに表示される
-  console.log(data);
-}
+function list(jsonText,webURL) {
+  let json = JSON.parse(jsonText);
+};

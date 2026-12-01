@@ -15,18 +15,17 @@
     <p>そこをクリックすると、左上の方に歯車マークが出てきます。そこを「ウェブアプリ」で作成し、「次のユーザとして実行」は「自分」に設定し</p>
     <p>「アクセスできるユーザー」を全員にしてください。</p>
     <p>デプロイしたら、もう一度「デプロイ」を押し「デプロイを管理」を押してウェブアプリと書かれた下にあるURLをしたの入力欄に張ってください</p>
-    <input type="text" id="nameInput" placeholder="URLを入力">
+    <input type="text" id="webURL" placeholder="URLを入力">
     <h2>処理部</h2>
     <h3>リスト名を翻訳</h3>
+
     <label style="display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; border-radius: 4px; cursor: pointer;">
-      ファイルを選択
-      <input type="file" id="fileInput" style="display: none;">
+      ZIPファイルを選択
+      <input type="file" id="fileInput" accept=".zip" style="display: none;">
     </label>
-    
-</label>
-</div>
+
     <!-- ★ここで別のJSファイルを読み込む -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
-    <script src="main.js"></script>
+    <script type="module" src="main.js"></script>
 </body>
 </html>
