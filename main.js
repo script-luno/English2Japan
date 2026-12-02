@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.0.1";//バージョン 
+document.getElementById("ver").textContent = "ver0.0.2";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -86,7 +86,9 @@ async function listhonnyaku(lists,webURL) {
   for(let i=0;i<(Math.floor(keys.length/50));i+=50){
     deta ={};
     for (let index = 0; index < 50; index++) {
+      deta={...deta,...lists[index][0];};
     };
+    newlist={...newlist,...await honnyaku(deta,webURL)};
   };
 };
 
