@@ -21,11 +21,16 @@
 
     <label style="display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; border-radius: 4px; cursor: pointer;">
       ZIPファイルを選択
-      <input type="file" id="fileInput" accept=".zip" style="display: none;">
+      <input type="file" id="fileInput" accept=".sb3" style="display: none;">
     </label>
+    <h3>バージョン</h3>
+    <p>English2Japanのhtmlのバージョン</p>
+    <p>ver0.0.0</p>
+    <p>English2Japanのjsのバージョン</p>
+    <p id="ver"></p>
 
     <!-- ★ここで別のJSファイルを読み込む -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
-    <script type="module" src="main.js"></script>
+    <script src="main.js"></script>
 </body>
 </html>
