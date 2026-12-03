@@ -35,28 +35,6 @@ copyBtn.addEventListener('click', function() {
         alert('コードをコピーしました！');
     });
 });
-/*
-// 関数の前に async をつける
-function honnyaku(array,webURL) {
-  const gasUrl = webURL;
-  try {
-    // await をつけて通信が終わるのを待つ
-    const response = await fetch(gasUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain"
-      },
-      body: JSON.stringify(array),
-      redirect: "follow"
-    });
-    const translatedWords = await response.json();
-    return translatedWords; // これが honnyaku 関数の返り値になる！
-  } catch (error) {
-    console.error("エラー:", error);
-    return `Error: ${error}`;
-  };
-};
-*/
 
 // 関数の前に async をつける
 async function honnyaku(array,webURL) {
@@ -83,13 +61,21 @@ async function listhonnyaku(lists,webURL) {
   let key = object.keys(lists);
   let newlist = {};
   let deta = {};
-  for(let i=0;i<(Math.floor(keys.length/50));i+=50){
+  for(let i=0;i<(Math.floor(key.length/50));i+=50){
     deta ={};
     for (let index = 0; index < 50; index++) {
       deta={...deta,...lists[index][0];};
     };
     newlist={...newlist,...await honnyaku(deta,webURL)};
   };
+  if (!(0==key%50)) {
+    deta ={};
+    for (let index = 50*Math.floor(key.length/50); index < key.length; index++) {
+      deta={...deta,...lists[index][0]};
+    };
+    newlist={...newlist,...await honnyaku(deta,webURL)};
+  };
+  return newlist;
 };
 
 
@@ -126,7 +112,7 @@ async function list(jsonText,webURL) {
   let targets = json["targets"];
   let lists = [];
   for(let sprite=0;sprite<targets.length;sprite++){
-    lists=targets[sprite];
-    lists=await listhonnyaku(lists,webURL);
+    lists.push(await listhonnyaku(targets[sprite],webURL));
   };
+  return lists;
 };
