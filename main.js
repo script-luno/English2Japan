@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.0.2";//バージョン 
+document.getElementById("ver").textContent = "ver0.0.3";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -58,20 +58,21 @@ async function honnyaku(array,webURL) {
 };
 
 async function listhonnyaku(lists,webURL) {
-  let key = object.keys(lists);
+  let key = Object.keys(lists);
   let newlist = {};
   let deta = {};
   for(let i=0;i<(Math.floor(key.length/50));i+=50){
     deta ={};
     for (let index = 0; index < 50; index++) {
-      deta={...deta,...lists[index][0];};
+      deta={...deta,...lists[index][0]};
     };
     newlist={...newlist,...await honnyaku(deta,webURL)};
   };
   if (!(0==key%50)) {
     deta ={};
     for (let index = 50*Math.floor(key.length/50); index < key.length; index++) {
-      deta={...deta,...lists[index][0]};
+      console.log(lists[(key[index])][0]);
+      deta={...deta,...(lists[(key[index])][0])};
     };
     newlist={...newlist,...await honnyaku(deta,webURL)};
   };
@@ -100,7 +101,7 @@ fileInput.addEventListener('change', async function(event) {
     let jsonText = await zipContent.files[jsonPath].async("text");
     console.log(jsonText);
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
-    jsonText=await list(jsonText,document.getElementById("webURL").value);
+    console.log(await list(jsonText,document.getElementById("webURL").value));
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
@@ -111,8 +112,15 @@ async function list(jsonText,webURL) {
   let json = (JSON.parse(jsonText));
   let targets = json["targets"];
   let lists = [];
+  console.log(targets);
   for(let sprite=0;sprite<targets.length;sprite++){
-    lists.push(await listhonnyaku(targets[sprite],webURL));
+    console.log(targets[sprite]["lists"]);
+    try{
+      console.log(Object.keys(targets[sprite]["lists"]));
+    }catch(error){
+      console.log("原因はこれだ！");
+    }
+    lists.push(await listhonnyaku(targets[sprite]["lists"],webURL));
   };
   return lists;
 };
