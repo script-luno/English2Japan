@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.0.13";//バージョン 
+document.getElementById("ver").textContent = "ver0.0.14";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -115,7 +115,7 @@ const translationlist = {
     return newlist;
   },
   async list(jsonText,webURL){
-    let json = (JSON.parse(jsonText));
+    let json = jsonText;
     let targets = json["targets"];
     let lists = [];
     for(let sprite=0;sprite<targets.length;sprite++){
@@ -123,9 +123,12 @@ const translationlist = {
     };
     return lists;
   },
-  listset(deta){
-    for (let index = 0; index < array.length; index++){};
-  };
+  listset(deta,jsonText){
+    let json = jsonText;
+    let lists = [];
+    for (let index = 0; index < array.length; index++){
+    };
+  }
 };
 
 const fileInput = document.getElementById('fileInput');
@@ -151,7 +154,7 @@ fileInput.addEventListener('change', async function(event) {
         alert("エラー: ZIPファイルの中に 'project.json' が見つかりませんでした。");
         return;
     };
-    let jsonText = await zipContent.files[jsonPath].async("text");
+    let jsonText = JSON.parse(await zipContent.files[jsonPath].async("text"));
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
     let honnyakukekka = await translationlist.list(jsonText,webURL)
     console.log("翻訳結果",honnyakukekka);
@@ -159,6 +162,8 @@ fileInput.addEventListener('change', async function(event) {
     honnyakukekka = juuhuku(honnyakukekka);
     console.log("重複しているデータに通し番号を付けました");
     console.log("jsonを書き換えます");
+    honnyakukekka = listset(honnyakukekka,jsonText);
+    console.log("書き換え完了",honnyakukekka);
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
