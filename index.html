@@ -3,6 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <title>英語作品を日本語に!</title>
+    <style>
+    /* 👇 ここにCSSを書く */
+    body {
+      font-family: sans-serif; /* 文字を見やすいフォントにする */
+      max-width: 800px;        /* 画面の横幅を広すぎないようにする */
+      margin: 0 auto;          /* 全体を画面の真ん中に寄せる */
+    }
+    footer {
+      font-size: 12px;         /* フッターの文字を少し小さくする */
+      color: #666666;          /* 文字の色をグレーにする */
+    }
+    /* 入力欄（テキストボックスやファイル選択）を見やすくする */
+    input[type="text"], input[type="file"] {
+      padding: 8px;
+      border: 1px solid #cccccc;
+      border-radius: 6px; /* 角を少し丸くする */
+      width: 100%;        /* 横幅いっぱいに広げる */
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+
+    /* ボタンを押したくなるデザインにする（Scratch風のオレンジや青など） */
+    button {
+      background-color: #4d97ff; /* Scratchの「動き」ブロック風の青色 */
+      color: white;              /* 文字を白にする */
+      border: none;              /* 枠線を消す */
+      padding: 10px 20px;        /* ボタンの内側にゆとりを持たせる */
+      border-radius: 6px;        /* 角を丸くする */
+      font-size: 16px;
+      cursor: pointer;           /* マウスを乗せたときに指マークにする */
+    }
+/* ボタンにマウスを乗せたときに少し色を濃くする */
+    button:hover {
+      background-color: #3373cc;
+    }
+
+/* フッターの上に少し余白をあけて区切る */
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #eeeeee;
+      font-size: 12px;
+      color: #666666;
+    }
+
+  </style>
 </head>
 <body>
     <h1>このサイトはscratchの英語の作品を日本語に翻訳するサイトです</h1>
@@ -15,7 +61,7 @@
     <p>本ツールは、ユーザーご自身のGoogle Apps Script（LanguageApp）を利用して翻訳処理を行います。</p>
     <p>ソースコードは <a href="https://github.com/script-luno/English2Japan" target="_blank">MIT License</a> のもとで公開されています。</p>
     </footer>
-    
+
     <h3>このサイトを使用する前に下の手順を行ってください。もしすでにしている場合は飛ばしてください。</h3>
     <!-- コピー対象のテキスト -->
     <p>次に<a href="https://script.google.com/home" target="_blank">Google apps Script</a>に以下のコードをコピーして張り付けてください</p>
