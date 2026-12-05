@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.0.14";//バージョン 
+document.getElementById("ver").textContent = "ver0.1.0";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -124,10 +124,23 @@ const translationlist = {
     return lists;
   },
   listset(deta,jsonText){
-    let json = jsonText;
+    let json = jsonText["targets"];
     let lists = [];
-    for (let index = 0; index < array.length; index++){
+    let key = [];
+    let detas = [];
+    for (let index = 0; index < json.length; index++){
+      lists=json[index]["lists"];
+      key=Object.keys(lists);
+      detas=deta[index];
+      for (let i = 0; i < key.length; i++) {
+        lists[key[i]][0] = detas[i];
+        console.log(detas[i]);
+      };
+      json[index]["lists"] = lists;
     };
+    let jsonreturn = jsonText;
+    jsonreturn["targets"] = json;
+    return jsonreturn;
   }
 };
 
@@ -162,8 +175,29 @@ fileInput.addEventListener('change', async function(event) {
     honnyakukekka = juuhuku(honnyakukekka);
     console.log("重複しているデータに通し番号を付けました");
     console.log("jsonを書き換えます");
-    honnyakukekka = listset(honnyakukekka,jsonText);
+    honnyakukekka = translationlist.listset(honnyakukekka,jsonText);
     console.log("書き換え完了",honnyakukekka);
+    console.log("ファイルに保存します");
+    const newJsonText = JSON.stringify(honnyakukekka);
+    console.log(newJsonText);
+    zipContent.file(jsonPath, newJsonText);
+    // 2. ZIPデータ（Blob）として生成する
+    const newZipBlob = await zipContent.generateAsync({ type: "blob" });
+    // 3. 拡張子を .sb3 にしてダウンロードさせる
+    const downloadUrl = URL.createObjectURL(newZipBlob);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    // ファイル名を調整（元が .zip なら .sb3 に置き換え、なければ .sb3 を追加）
+    let outputName = file.name;
+    if (outputName.toLowerCase().endsWith('.zip')) {
+      outputName = outputName.slice(0, -4) + '.sb3';
+    } else if (!outputName.toLowerCase().endsWith('.sb3')) {
+      outputName += '.sb3';
+    };
+    a.download = "En2Javer_" + outputName;
+    a.click();
+    // メモリ解放
+    URL.revokeObjectURL(downloadUrl);
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
