@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.0.10";//バージョン 
+document.getElementById("ver").textContent = "ver0.0.11";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -36,17 +36,16 @@ copyBtn.addEventListener('click', function() {
     });
 });
 
-// 関数の前に async をつける
-async function honnyaku(array,webURL) {
+async function honnyaku(array,webURL){
   const gasUrl = webURL;
   console.log("英語のリスト名",array,`を、${webURL}に通信します`);
   try {
     // await をつけて通信が終わるのを待つ
     const response = await fetch(gasUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain"
-      },
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain"
+    },
       body: JSON.stringify(array),
       redirect: "follow"
     });
@@ -58,29 +57,42 @@ async function honnyaku(array,webURL) {
   };
 };
 
-async function listhonnyaku(lists,webURL) {
-  let key = Object.keys(lists);
-  let newlist = {};
-  let deta = {};
-  for(let i=0;i<(Math.floor(key.length/50));i+=50){
-    deta ={};
-    for (let index = 0; index < 50; index++) {
-      deta.push(lists[(key[index])][0]);
+const translationlist = {
+  async listhonnyaku(lists,webURL){
+    let key = Object.keys(lists);
+    let newlist = {};
+    let deta = {};
+    for(let i=0;i<(Math.floor(key.length/50));i+=50){
+      deta ={};
+      for (let index = 0; index < 50; index++) {
+        deta.push(lists[(key[index])][0]);
+      };
+      newlist={...newlist,...await honnyaku(deta,webURL)};
     };
-    newlist={...newlist,...await honnyaku(deta,webURL)};
-  };
-  if (!(0==key%50)) {
-    deta =[];
-    for (let index = 50*Math.floor(key.length/50); index < key.length; index++) {
-      console.log(lists[(key[index])][0]);
-      deta.push(lists[(key[index])][0]);
-      console.log(deta);
+    if (!(0==key%50)) {
+      deta =[];
+      for (let index = 50*Math.floor(key.length/50); index < key.length; index++) {
+        console.log(lists[(key[index])][0]);
+        deta.push(lists[(key[index])][0]);
+        console.log(deta);
+      };
+      newlist={...newlist,...await honnyaku(deta,webURL)};
     };
-    newlist={...newlist,...await honnyaku(deta,webURL)};
-  };
-  return newlist;
+    return newlist;
+  },
+  async list(jsonText,webURL){
+    let json = (JSON.parse(jsonText));
+    let targets = json["targets"];
+    let lists = [];
+    console.log(targets);
+    for(let sprite=0;sprite<targets.length;sprite++){
+      console.log(targets[sprite]["lists"]);
+      console.log(Object.keys(targets[sprite]["lists"]));
+      lists.push(await this.listhonnyaku(targets[sprite]["lists"],webURL));
+    };
+    return lists;
+  }
 };
-
 
 const fileInput = document.getElementById('fileInput');
 fileInput.addEventListener('change', async function(event) {
@@ -108,22 +120,10 @@ fileInput.addEventListener('change', async function(event) {
     let jsonText = await zipContent.files[jsonPath].async("text");
     console.log(jsonText);
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
-    console.log("翻訳結果",await list(jsonText,webURL));
+    console.log("翻訳結果",await translationlist.list(jsonText,webURL));
+    console.log("上記のデータをjsonに割り当てます");
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
   };
 });
-
-async function list(jsonText,webURL) {
-  let json = (JSON.parse(jsonText));
-  let targets = json["targets"];
-  let lists = [];
-  console.log(targets);
-  for(let sprite=0;sprite<targets.length;sprite++){
-    console.log(targets[sprite]["lists"]);
-    console.log(Object.keys(targets[sprite]["lists"]));
-    lists.push(await listhonnyaku(targets[sprite]["lists"],webURL));
-  };
-  return lists;
-};
