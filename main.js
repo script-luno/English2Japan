@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.1.1";//バージョン 
+document.getElementById("ver").textContent = "ver0.1.4";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -59,10 +59,10 @@ async function honnyaku(array,webURL){
 
 function juuhuku(array){
   //同じスプライト内の重複チェックと、ステージのリストとの重複チェックが必要
-  let json = [];
-  let deta = [];
-  let sprite = [];
-  let toosi = 0;
+  let ret = [];//戻り値
+  let deta = [];//重複チェック用
+  let sprite = [];//そのスプライトの配列を入れる
+  let toosi = 0;//通し番号
   deta = [];
   sprite=array[0];
   for (let index = 0; index < sprite.length; index++) {
@@ -75,7 +75,7 @@ function juuhuku(array){
     };
   };
   const stage = sprite;
-  json.push(sprite);
+  ret.push(sprite);
   for(let i=1;i<array.length;i++){
     deta = [];
     sprite=array[i];
@@ -88,9 +88,30 @@ function juuhuku(array){
         toosi++;
       };
     };
-    json.push(sprite);
+    ret.push(sprite);
   };
-  return json;
+  return ret;
+};
+function teigijuuhuku(array){
+  //ステージとスプライトを分ける必要なし
+  let ret = [];
+  let deta = [];
+  let sprite = [];
+  let toosi = 0;
+  for (let i = 0; i < array.length; i++) {
+    sprite = array[i];
+    for (let index = 0; index < array.length; index++) {
+      if(new Set(sprite[index]).isDisjointFrom(new Set(deta))){
+        deta.push(sprite[index]);
+      }else{
+        deta.push(`${sprite[index]}・${toosi}`);
+        sprite[index] = `${sprite[index]}・${toosi}`;
+        toosi++;
+      };
+    }; 
+    ret.push(sprite);
+  };
+  return ret;
 };
 
 const translationlist = {
@@ -145,19 +166,24 @@ const translationlist = {
 };
 
 const translationteigi = {
-  async teigihonnyaku(blocks,webURL){
+  async teigihonnyaku(blocks,webURL){    
     let key = Object.keys(blocks);
     let newteigi = [];
     let iti = [];
     let deta = [];
+    console.log(key);
     for (let index = 0; index < key.length; index++) {
-      if("procedures_prototype"==blocks[key[index]]["opcode"]){
+      if("procedures_call"==blocks[key[index]]["opcode"]){
+        console.log("ブロック定義発見");
         iti.push(index);
         deta.push((blocks[key[index]]["mutation"]["proccode"]).replaceAll("%s", "").replaceAll("%b","").replaceAll("%n",""));
       };
     };
     for (let index = 0; index < Math.floor(deta.length/50); index+=50) {
-      newteigi.push(await honnyaku(deta.slice(index,index+50),webURL));
+      newteigi=[...newteigi,...await honnyaku(deta.slice(index,index+50),webURL)];
+    };
+    if(0<(deta.length%50)){
+      newteigi=[...newteigi,...await honnyaku(deta.slice(Math.floor(deta.length/50)*50,key.length),webURL)];
     };
     return newteigi;
   },
@@ -257,8 +283,14 @@ procedures_prototype.addEventListener('change', async function(event) {
     };
     let jsonText = JSON.parse(await zipContent.files[jsonPath].async("text"));
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
-    let honnyakukekka = await translationlist.list(jsonText,webURL);
-    console.log(honnyakukekka);
+    console.log(jsonText);
+    
+    let honnyakukekka = await translationteigi.teigi(jsonText,webURL);
+    console.log("翻訳結果",honnyakukekka);
+    console.log("上記のデータの重複チェックをします。");
+    honnyakukekka = teigijuuhuku(honnyakukekka);
+    console.log("通し番号を付けました！",honnyakukekka);
+    
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
