@@ -174,7 +174,7 @@ const translationteigi = {
     for (let index = 0; index < key.length; index++) {
       if("procedures_call"==blocks[key[index]]["opcode"]){
         console.log("ブロック定義発見");
-        deta.push((blocks[key[index]]["mutation"]["proccode"]).replaceAll("%s", "").replaceAll("%b","").replaceAll("%n",""));
+        deta.push((blocks[key[index]]["mutation"]["proccode"]));
       };
     };
     for (let index = 0; index < Math.floor(deta.length/50); index+=50) {
@@ -186,15 +186,25 @@ const translationteigi = {
     return newteigi;
   },
   async teigi(json,webURL){
-    let targets = json["targets"];
+    let targets = json;
     let teigis = [];
     for (let index = 0; index < targets.length; index++) {
       teigis.push(await this.teigihonnyaku(targets[index]["blocks"],webURL));
     };
     return teigis;
   },
-  teigiset(moto,deta,json) {
-    
+  teigiset(moto,deta,hjson) {
+    let sprite = [];
+    let json = hjson
+    for(let i = 0;i<deta.length;i++){
+      sprite = json[i];
+      for (let index = 0; index < array.length; index++) {
+        switch(sprite[index]["opcode"]){
+          case "procedures_call":
+            break;
+        };
+      };
+    };
   }
 };
 
@@ -282,7 +292,7 @@ procedures_prototype.addEventListener('change', async function(event) {
         alert("エラー: ZIPファイルの中に 'project.json' が見つかりませんでした。");
         return;
     };
-    let jsonText = JSON.parse(await zipContent.files[jsonPath].async("text"));
+    let jsonText = (JSON.parse(await zipContent.files[jsonPath].async("text")))["targets"];
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
     console.log(jsonText);
     
