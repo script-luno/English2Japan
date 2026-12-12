@@ -1,4 +1,4 @@
-document.getElementById("ver").textContent = "ver0.1.0";//バージョン 
+document.getElementById("ver").textContent = "ver0.1.1";//バージョン 
 const copyBtn = document.getElementById("copyBtn");
 copyBtn.addEventListener('click', function() {
     // バッククォート( ` )で囲むと、中の改行がそのまま保持されます
@@ -144,6 +144,33 @@ const translationlist = {
   }
 };
 
+const translationteigi = {
+  async teigihonnyaku(blocks,webURL){
+    let key = Object.keys(blocks);
+    let newteigi = [];
+    let iti = [];
+    let deta = [];
+    for (let index = 0; index < key.length; index++) {
+      if("procedures_prototype"==blocks[key[index]]["opcode"]){
+        iti.push(index);
+        deta.push((blocks[key[index]]["mutation"]["proccode"]).replaceAll("%s", "").replaceAll("%b","").replaceAll("%n",""));
+      };
+    };
+    for (let index = 0; index < Math.floor(deta.length/50); index+=50) {
+      newteigi.push(await honnyaku(deta.slice(index,index+50),webURL));
+    };
+    return newteigi;
+  },
+  async teigi(json,webURL){
+    let targets = json["targets"];
+    let teigis = [];
+    for (let index = 0; index < targets.length; index++) {
+      teigis.push(await this.teigihonnyaku(targets[index]["blocks"],webURL));
+    };
+    return teigis;
+  }
+};
+
 const fileInput = document.getElementById('fileInput');
 fileInput.addEventListener('change', async function(event) {
   const webURL = document.getElementById("webURL").value;
@@ -169,7 +196,7 @@ fileInput.addEventListener('change', async function(event) {
     };
     let jsonText = JSON.parse(await zipContent.files[jsonPath].async("text"));
     console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
-    let honnyakukekka = await translationlist.list(jsonText,webURL)
+    let honnyakukekka = await translationlist.list(jsonText,webURL);
     console.log("翻訳結果",honnyakukekka);
     console.log("上記のデータの重複チェックをします");
     honnyakukekka = juuhuku(honnyakukekka);
@@ -198,6 +225,40 @@ fileInput.addEventListener('change', async function(event) {
     a.click();
     // メモリ解放
     URL.revokeObjectURL(downloadUrl);
+  } catch (error) {
+      console.error("ZIPの読み込みに失敗しました:", error);
+      alert("ZIPファイルの解析中にエラーが発生しました。");
+  };
+});
+
+
+const procedures_prototype = document.getElementById('procedures_prototype');
+procedures_prototype.addEventListener('change', async function(event) {
+  const webURL = document.getElementById("webURL").value;
+  if(webURL==""){
+    alert("URLが空欄になっています");
+    return;
+  };
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const zip = new JSZip();
+    const zipContent = await zip.loadAsync(file);
+    let jsonPath = null;
+    for (let filename in zipContent.files) {
+      if (filename.endsWith('project.json')) {
+        jsonPath = filename;
+          break;
+      };
+    };
+    if (!jsonPath) {
+        alert("エラー: ZIPファイルの中に 'project.json' が見つかりませんでした。");
+        return;
+    };
+    let jsonText = JSON.parse(await zipContent.files[jsonPath].async("text"));
+    console.log("project.json の抽出が完了しました（データサイズ: " + jsonText.length + "文字）");
+    let honnyakukekka = await translationlist.list(jsonText,webURL);
+    console.log(honnyakukekka);
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
