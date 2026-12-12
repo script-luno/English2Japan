@@ -169,13 +169,11 @@ const translationteigi = {
   async teigihonnyaku(blocks,webURL){    
     let key = Object.keys(blocks);
     let newteigi = [];
-    let iti = [];
     let deta = [];
     console.log(key);
     for (let index = 0; index < key.length; index++) {
       if("procedures_call"==blocks[key[index]]["opcode"]){
         console.log("ブロック定義発見");
-        iti.push(index);
         deta.push((blocks[key[index]]["mutation"]["proccode"]).replaceAll("%s", "").replaceAll("%b","").replaceAll("%n",""));
       };
     };
@@ -194,6 +192,9 @@ const translationteigi = {
       teigis.push(await this.teigihonnyaku(targets[index]["blocks"],webURL));
     };
     return teigis;
+  },
+  teigiset(moto,deta,json) {
+    
   }
 };
 
@@ -290,7 +291,7 @@ procedures_prototype.addEventListener('change', async function(event) {
     console.log("上記のデータの重複チェックをします。");
     honnyakukekka = teigijuuhuku(honnyakukekka);
     console.log("通し番号を付けました！",honnyakukekka);
-    
+    console.log("jsonを書き換え");
   } catch (error) {
       console.error("ZIPの読み込みに失敗しました:", error);
       alert("ZIPファイルの解析中にエラーが発生しました。");
